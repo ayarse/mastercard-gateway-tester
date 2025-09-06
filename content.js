@@ -1,22 +1,7 @@
 // Content script for autofilling card data
 console.log('BML Gateway Tester content script v2.0 loaded on:', window.location.href);
 
-// Add a test function to window for debugging
-window.bmgTestAutofill = function() {
-    console.log('=== Manual Test Function ===');
-    debugLogFormInputs();
-    
-    const cardData = {
-        name: 'John Doe',
-        number: '5123450000000008',
-        expiry: '01/39',
-        cvv: '100'
-    };
-    
-    autofillCardFields(cardData).then(result => {
-        console.log('Test result:', result);
-    });
-};
+// Production content script - debug functions removed
 
 // Listen for messages from the popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {

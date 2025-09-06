@@ -30,43 +30,10 @@ async function handleCardAutofill(cardData) {
             console.log('Content script not ready, will inject...');
         }
         
-        // If content script is not ready, inject it
+        // If content script is not ready, it means the page doesn't support content scripts
         if (!contentScriptReady) {
-            try {
-                console.log('Injecting content script...');
-                await chrome.scripting.executeScript({
-                    target: { tabId: tab.id },
-                    files: ['content.js']
-                });
-                
-                // Wait for the script to load and verify it's ready
-                await new Promise(resolve => setTimeout(resolve, 300));
-                
-                // Verify injection was successful
-                try {
-                    const verifyResponse = await chrome.tabs.sendMessage(tab.id, { action: 'ping' });
-                    if (!verifyResponse || verifyResponse.status !== 'ready') {
-                        throw new Error('Content script not responding after injection');
-                    }
-                } catch (verifyError) {
-                    throw new Error('Content script failed to load');
-                }
-                
-            } catch (injectionError) {
-                console.error('Script injection error:', injectionError);
-                
-                // Provide specific error messages based on the error
-                if (injectionError.message.includes('Cannot access')) {
-                    showNotification('Cannot access this page. Try on a regular website with a payment form.');
-                } else if (injectionError.message.includes('Unchecked runtime.lastError')) {
-                    showNotification('This page doesn\'t allow extensions. Try a different website.');
-                } else if (injectionError.message.includes('scripting')) {
-                    showNotification('Script injection blocked. Please reload the page and try again.');
-                } else {
-                    showNotification('Unable to access this page. Make sure you\'re on a website with a payment form.');
-                }
-                return;
-            }
+            showNotification('Content script not available. Please reload the page and try again.');
+            return;
         }
         
         // Now try to autofill

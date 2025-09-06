@@ -1,7 +1,7 @@
 // Import all the card data from the separate module
 // Note: These will be available as global variables since this is a Chrome extension
 
-let currentFilter = 'all';
+// Filter state is managed locally in event handlers
 
 document.addEventListener('DOMContentLoaded', function() {
     initializeFilterTabs();
@@ -19,8 +19,7 @@ function initializeFilterTabs() {
             filterTabs.forEach(t => t.classList.remove('active'));
             this.classList.add('active');
             
-            // Update current filter and render cards
-            currentFilter = filter;
+            // Render cards for selected filter
             renderCards(filter);
         });
     });
@@ -94,9 +93,3 @@ function renderAVSData(container) {
     
     container.appendChild(categoryDiv);
 }
-
-
-
-
-
-
