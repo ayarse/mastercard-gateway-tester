@@ -1,11 +1,11 @@
 {
-    "name": "BML Gateway Tester",
-    "description": "Mastercard Gateway Test Cards and AVS Testing Tool",
+    "name": "Mastercard Gateway Tester",
+    "description": "Mastercard Gateway Test Cards and AVS Testing Tool - Compatible with BML and other Mastercard-powered gateways",
     "version": "1.0",
     "manifest_version": 3,
     "action": {
       "default_popup": "popup.html",
-      "default_title": "BML Gateway Tester",
+      "default_title": "Mastercard Gateway Tester",
       "default_icon": {
         "16": "assets/gateway-tester.png",
         "32": "assets/gateway-tester.png",

@@ -1,6 +1,6 @@
 // Favorites management utility for storing and retrieving favorite cards
 
-const FAVORITES_STORAGE_KEY = 'bml-gateway-tester-favorites';
+const FAVORITES_STORAGE_KEY = 'mastercard-gateway-tester-favorites';
 
 // Get all favorite card IDs from local storage
 function getFavorites() {

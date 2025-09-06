@@ -1,5 +1,5 @@
 // Content script for autofilling card data
-console.log('BML Gateway Tester content script v2.0 loaded on:', window.location.href);
+console.log('Mastercard Gateway Tester content script v2.0 loaded on:', window.location.href);
 
 // Production content script - debug functions removed
 
