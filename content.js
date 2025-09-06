@@ -44,18 +44,8 @@ async function autofillCardFields(cardData) {
     // Debug: Log all form inputs found on the page
     debugLogFormInputs();
     
-    const fields = {
-        cardNumber: null,
-        expiry: null,
-        cvv: null,
-        name: null
-    };
-    
-    // Find card fields using the modular functions
-    fields.cardNumber = findCardNumberField();
-    fields.expiry = findExpiryField();
-    fields.cvv = findCVVField();
-    fields.name = findNameField();
+    // Find all payment fields at once (more efficient)
+    const fields = findAllPaymentFields();
     
     let filledFields = 0;
     const results = [];
