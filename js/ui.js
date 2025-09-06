@@ -21,6 +21,28 @@ function createAutofillIcon() {
     return svg;
 }
 
+// Helper function to create star SVG icon
+function createStarIcon(filled = false) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    
+    if (filled) {
+        svg.innerHTML = `
+            <path fill="#FFD700" stroke="#FFB000" stroke-width="1" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        `;
+        svg.classList.add('star-filled');
+    } else {
+        svg.innerHTML = `
+            <path fill="none" stroke="#666" stroke-width="1.5" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        `;
+        svg.classList.add('star-empty');
+    }
+    
+    return svg;
+}
+
 // Show notification to user
 function showNotification(message) {
     // Remove any existing notifications
@@ -96,10 +118,56 @@ function showNotification(message) {
 function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClipboardSilent, getRandomActualCard) {
     const cardDiv = document.createElement('div');
     cardDiv.className = 'card-item';
+    cardDiv.setAttribute('data-card-id', card.number);
+    
+    // Add favorite class if this card is favorited
+    if (card.number && isFavorite(card.number)) {
+        cardDiv.classList.add('favorited');
+    }
     
     // Check if this is a "Use any card" entry
     const isGenericCard = card.number.toLowerCase().includes('use any card') || 
                          card.number.toLowerCase().includes('use amex card');
+    
+    // Card header with star and brand/number
+    const cardHeaderContainer = document.createElement('div');
+    cardHeaderContainer.className = 'card-header-container';
+    
+    // Star button (only show if card has a number - skip generic cards)
+    if (card.number && !isGenericCard) {
+        const starBtn = document.createElement('button');
+        starBtn.className = 'star-btn';
+        starBtn.title = isFavorite(card.number) ? 'Remove from favorites' : 'Add to favorites';
+        starBtn.appendChild(createStarIcon(isFavorite(card.number)));
+        starBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleFavorite(card.number);
+            // Update the star icon
+            starBtn.innerHTML = '';
+            starBtn.appendChild(createStarIcon(isFavorite(card.number)));
+            starBtn.title = isFavorite(card.number) ? 'Remove from favorites' : 'Add to favorites';
+            // Update card styling
+            if (isFavorite(card.number)) {
+                cardDiv.classList.add('favorited');
+            } else {
+                cardDiv.classList.remove('favorited');
+            }
+            // Show notification
+            showNotification(isFavorite(card.number) ? 
+                `⭐ Added ${card.brand} to favorites` : 
+                `Removed ${card.brand} from favorites`);
+            // Trigger re-render to move favorites to top
+            setTimeout(() => {
+                if (typeof renderCards === 'function') {
+                    const activeTab = document.querySelector('.filter-tab.active');
+                    if (activeTab) {
+                        renderCards(activeTab.getAttribute('data-filter'));
+                    }
+                }
+            }, 100);
+        };
+        cardHeaderContainer.appendChild(starBtn);
+    }
     
     // Card brand and number
     const cardHeader = document.createElement('div');
@@ -111,7 +179,8 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
     } else {
         cardHeader.textContent = `${card.brand}: ${card.number}`;
     }
-    cardDiv.appendChild(cardHeader);
+    cardHeaderContainer.appendChild(cardHeader);
+    cardDiv.appendChild(cardHeaderContainer);
     
     // Card details (expiry and CVV) with individual copy buttons
     const cardDetails = document.createElement('div');
@@ -239,7 +308,7 @@ function createAVSElement(avs, copyToClipboard) {
     const avsDiv = document.createElement('div');
     avsDiv.className = 'card-item'; // Reuse card styling
     
-    // Street address
+    // Street address (no header container needed since no star button)
     const streetDiv = document.createElement('div');
     streetDiv.className = 'card-number'; // Reuse styling
     streetDiv.textContent = `Street: ${avs.street}`;

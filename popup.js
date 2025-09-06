@@ -64,7 +64,17 @@ function renderCardData(container, filter) {
         title.textContent = categoryName;
         categoryDiv.appendChild(title);
         
-        testCards[categoryName].forEach(card => {
+        // Sort cards to show favorites first
+        const sortedCards = [...testCards[categoryName]].sort((a, b) => {
+            const aIsFavorite = a.number && isFavorite(a.number);
+            const bIsFavorite = b.number && isFavorite(b.number);
+            
+            if (aIsFavorite && !bIsFavorite) return -1;
+            if (!aIsFavorite && bIsFavorite) return 1;
+            return 0; // Keep original order for same favorite status
+        });
+        
+        sortedCards.forEach(card => {
             const cardDiv = createCardElement(card, handleCardAutofill, copyToClipboard, copyToClipboardSilent, getRandomActualCard);
             categoryDiv.appendChild(cardDiv);
         });
