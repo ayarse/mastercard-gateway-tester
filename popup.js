@@ -1,16 +1,29 @@
+// Standard test cards for quick autofill
+const standardCards = {
+  approved: [
+    { brand: "Mastercard", number: "5123450000000008", expiry: "01/39", cvv: "100", response: "APPROVED" },
+    { brand: "Visa", number: "4508750015741019", expiry: "01/39", cvv: "100", response: "APPROVED" },
+    { brand: "Discover", number: "6011003179988686", expiry: "01/39", cvv: "100", response: "APPROVED" },
+    { brand: "JCB", number: "3528000000000007", expiry: "01/39", cvv: "100", response: "APPROVED" },
+    { brand: "Diners Club", number: "30123400000000", expiry: "01/39", cvv: "100", response: "APPROVED" },
+    { brand: "Maestro", number: "5000000000000000005", expiry: "01/39", cvv: "100", response: "APPROVED" },
+    { brand: "UnionPay", number: "6201089999995464", expiry: "01/39", cvv: "100", response: "APPROVED" }
+  ],
+  declined: [
+    { brand: "Mastercard", number: "2223000000000007", expiry: "05/39", cvv: "102", response: "DECLINED" },
+    { brand: "Visa", number: "4012000033330026", expiry: "05/39", cvv: "102", response: "DECLINED" }
+  ],
+  expired: [
+    { brand: "Mastercard", number: "5111111111111118", expiry: "04/27", cvv: "100", response: "EXPIRED_CARD" }
+  ]
+};
+
 // Test card data organized by categories
 const testCards = {
   "Standard Cards": [
-    { brand: "Mastercard", number: "5123450000000008", expiry: "01/39", cvv: "100", response: "APPROVED", category: "standard" },
-    { brand: "Mastercard", number: "2223000000000007", expiry: "05/39", cvv: "102", response: "DECLINED", category: "standard" },
-    { brand: "Mastercard", number: "5111111111111118", expiry: "04/27", cvv: "100", response: "EXPIRED_CARD", category: "standard" },
-    { brand: "Visa", number: "4508750015741019", expiry: "01/39", cvv: "100", response: "APPROVED", category: "standard" },
-    { brand: "Visa", number: "4012000033330026", expiry: "05/39", cvv: "102", response: "DECLINED", category: "standard" },
-    { brand: "Discover", number: "6011003179988686", expiry: "01/39", cvv: "100", response: "APPROVED", category: "standard" },
-    { brand: "JCB", number: "3528000000000007", expiry: "01/39", cvv: "100", response: "APPROVED", category: "standard" },
-    { brand: "Diners Club", number: "30123400000000", expiry: "01/39", cvv: "100", response: "APPROVED", category: "standard" },
-    { brand: "Maestro", number: "5000000000000000005", expiry: "01/39", cvv: "100", response: "APPROVED", category: "standard" },
-    { brand: "UnionPay", number: "6201089999995464", expiry: "01/39", cvv: "100", response: "APPROVED", category: "standard" }
+    ...standardCards.approved,
+    ...standardCards.declined,
+    ...standardCards.expired
   ],
   "Response Testing": [
     { brand: "Any Card", number: "Use any card", expiry: "01/39", cvv: "100", response: "APPROVED", category: "response" },
@@ -50,6 +63,16 @@ function createCopyIcon() {
     svg.innerHTML = `
         <path d="M768 832a128 128 0 0 1-128 128H192A128 128 0 0 1 64 832V384a128 128 0 0 1 128-128v64a64 64 0 0 0-64 64v448a64 64 0 0 0 64 64h448a64 64 0 0 0 64-64h64z"/>
         <path d="M384 128a64 64 0 0 0-64 64v448a64 64 0 0 0 64 64h448a64 64 0 0 0 64-64V192a64 64 0 0 0-64-64H384zm0-64h448a128 128 0 0 1 128 128v448a128 128 0 0 1-128 128H384a128 128 0 0 1-128-128V192A128 128 0 0 1 384 64z"/>
+    `;
+    return svg;
+}
+
+// Helper function to create autofill SVG icon
+function createAutofillIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 90 90');
+    svg.innerHTML = `
+        <path d="m80.094 36.387-16.48-16.48-52.141 52.145c-1.1719 1.1719-1.8242 2.4023-2.1211 4.0117l-2.6992 14.555c-0.14844 0.80469 0.058594 1.4961 0.64062 2.0781h0.011719c0.59375 0.59375 1.2617 0.80078 2.0781 0.65234l14.555-2.6953c1.6094-0.29688 2.8438-0.95312 4.0117-2.1211zm-12.238-20.723 6.8242-6.8242c2.9766-2.9766 7.8477-2.9766 10.824 0l5.6523 5.6523c2.9766 2.9766 2.9766 7.8477 0 10.828l-6.8242 6.8242z" fill-rule="evenodd"/>
     `;
     return svg;
 }
@@ -240,33 +263,49 @@ function createCardElement(card) {
     cardResponse.textContent = card.response;
     cardDiv.appendChild(cardResponse);
     
-    // Copy button
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'copy-btn';
+    // Autofill button
+    const autofillBtn = document.createElement('button');
+    autofillBtn.className = 'copy-btn'; // Reuse the same styling
     
     if (isGenericCard) {
-        copyBtn.classList.add('random-btn');
-        copyBtn.appendChild(createCopyIcon());
+        autofillBtn.classList.add('random-btn');
+        autofillBtn.appendChild(createAutofillIcon());
         const btnText = document.createElement('span');
-        btnText.textContent = ' Copy Random Card';
+        btnText.textContent = ' Autofill Random';
         btnText.style.marginLeft = '6px';
-        copyBtn.appendChild(btnText);
-        copyBtn.onclick = () => {
+        autofillBtn.appendChild(btnText);
+        autofillBtn.onclick = () => {
             const randomCard = getRandomActualCard(card.brand);
-            // Use custom notification to avoid double notification
-            copyToClipboardSilent(randomCard.number);
-            showNotification(`Copied random ${randomCard.brand}: ${randomCard.number}`);
+            const cardData = {
+                name: 'John Doe',
+                number: randomCard.number, // Random card number
+                expiry: card.expiry,        // Keep original expiry from the card entry
+                cvv: card.cvv,             // Keep original CVV from the card entry
+                brand: randomCard.brand,
+                response: card.response     // Keep original response from the card entry
+            };
+            handleCardAutofill(cardData);
         };
     } else {
-        copyBtn.appendChild(createCopyIcon());
+        autofillBtn.appendChild(createAutofillIcon());
         const btnText = document.createElement('span');
-        btnText.textContent = ' Copy Card Number';
+        btnText.textContent = ' Autofill Card';
         btnText.style.marginLeft = '6px';
-        copyBtn.appendChild(btnText);
-        copyBtn.onclick = () => copyToClipboard(card.number);
+        autofillBtn.appendChild(btnText);
+        autofillBtn.onclick = () => {
+            const cardData = {
+                name: 'John Doe',
+                number: card.number,
+                expiry: card.expiry,
+                cvv: card.cvv,
+                brand: card.brand,
+                response: card.response
+            };
+            handleCardAutofill(cardData);
+        };
     }
     
-    cardDiv.appendChild(copyBtn);
+    cardDiv.appendChild(autofillBtn);
     
     return cardDiv;
 }
@@ -474,4 +513,120 @@ function showNotification(message) {
             }
         }
     `;
+}
+
+// Handle autofill for a specific card
+async function handleCardAutofill(cardData) {
+    try {
+        // Get the current active tab
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        
+        if (!tab) {
+            showNotification('Error: No active tab found');
+            return;
+        }
+
+        // Check if the page is accessible
+        if (!isPageAccessible(tab.url)) {
+            showNotification('Cannot autofill on this page. Try a payment form on a website.');
+            return;
+        }
+        
+        // Check if content script is already loaded
+        let response;
+        let contentScriptReady = false;
+        
+        try {
+            const pingResponse = await chrome.tabs.sendMessage(tab.id, { action: 'ping' });
+            if (pingResponse && pingResponse.status === 'ready') {
+                contentScriptReady = true;
+            }
+        } catch (pingError) {
+            console.log('Content script not ready, will inject...');
+        }
+        
+        // If content script is not ready, inject it
+        if (!contentScriptReady) {
+            try {
+                console.log('Injecting content script...');
+                await chrome.scripting.executeScript({
+                    target: { tabId: tab.id },
+                    files: ['content.js']
+                });
+                
+                // Wait for the script to load and verify it's ready
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                // Verify injection was successful
+                try {
+                    const verifyResponse = await chrome.tabs.sendMessage(tab.id, { action: 'ping' });
+                    if (!verifyResponse || verifyResponse.status !== 'ready') {
+                        throw new Error('Content script not responding after injection');
+                    }
+                } catch (verifyError) {
+                    throw new Error('Content script failed to load');
+                }
+                
+            } catch (injectionError) {
+                console.error('Script injection error:', injectionError);
+                
+                // Provide specific error messages based on the error
+                if (injectionError.message.includes('Cannot access')) {
+                    showNotification('Cannot access this page. Try on a regular website with a payment form.');
+                } else if (injectionError.message.includes('Unchecked runtime.lastError')) {
+                    showNotification('This page doesn\'t allow extensions. Try a different website.');
+                } else if (injectionError.message.includes('scripting')) {
+                    showNotification('Script injection blocked. Please reload the page and try again.');
+                } else {
+                    showNotification('Unable to access this page. Make sure you\'re on a website with a payment form.');
+                }
+                return;
+            }
+        }
+        
+        // Now try to autofill
+        try {
+            response = await chrome.tabs.sendMessage(tab.id, {
+                action: 'autofillCard',
+                cardData: cardData
+            });
+        } catch (autofillError) {
+            console.error('Autofill message error:', autofillError);
+            showNotification('Failed to communicate with the page. Please try again.');
+            return;
+        }
+        
+        // Handle the response
+        if (response && response.success) {
+            showNotification(`✅ Autofilled ${response.fieldsFilled} fields with ${cardData.brand} (${cardData.response})`);
+        } else if (response && response.fieldsFound === 0) {
+            showNotification('No payment form fields detected on this page');
+        } else {
+            showNotification('Found form fields but unable to fill them. The form might use special security measures.');
+        }
+        
+    } catch (error) {
+        console.error('Autofill error:', error);
+        showNotification('An unexpected error occurred. Please try again.');
+    }
+}
+
+
+function isPageAccessible(url) {
+    if (!url) return false;
+    
+    // List of restricted URL patterns
+    const restrictedPatterns = [
+        'chrome://',
+        'chrome-extension://',
+        'moz-extension://',
+        'edge://',
+        'about:',
+        'file://',
+        'data:',
+        'blob:'
+    ];
+    
+    // Check if URL starts with any restricted pattern
+    return !restrictedPatterns.some(pattern => url.startsWith(pattern));
 }
