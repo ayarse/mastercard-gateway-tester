@@ -1,6 +1,6 @@
-// UI utility functions for creating icons, notifications, and elements
+// UI utilities for icons, notifications, and card elements
 
-// Helper function to create copy SVG icon
+// Create copy SVG icon
 function createCopyIcon() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 1024 1024');
@@ -11,7 +11,7 @@ function createCopyIcon() {
     return svg;
 }
 
-// Helper function to create autofill SVG icon
+// Create autofill SVG icon
 function createAutofillIcon() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 90 90');
@@ -21,7 +21,7 @@ function createAutofillIcon() {
     return svg;
 }
 
-// Helper function to create star SVG icon
+// Create star SVG icon
 function createStarIcon(filled = false) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
@@ -43,7 +43,7 @@ function createStarIcon(filled = false) {
     return svg;
 }
 
-// Show notification to user
+// Show notification
 function showNotification(message) {
     // Remove any existing notifications
     const existingNotification = document.querySelector('.copy-notification');
@@ -114,7 +114,7 @@ function showNotification(message) {
     `;
 }
 
-// Create card element with all its components
+// Create card element
 function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClipboardSilent, getRandomActualCard) {
     const cardDiv = document.createElement('div');
     cardDiv.className = 'card-item';
@@ -133,7 +133,7 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
     const cardHeaderContainer = document.createElement('div');
     cardHeaderContainer.className = 'card-header-container';
     
-    // Star button (only show if card has a number - skip generic cards)
+    // Star button (skip generic cards)
     if (card.number && !isGenericCard) {
         const starBtn = document.createElement('button');
         starBtn.className = 'star-btn';
@@ -142,21 +142,17 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
         starBtn.onclick = (e) => {
             e.stopPropagation();
             toggleFavorite(card.number);
-            // Update the star icon
             starBtn.innerHTML = '';
             starBtn.appendChild(createStarIcon(isFavorite(card.number)));
             starBtn.title = isFavorite(card.number) ? 'Remove from favorites' : 'Add to favorites';
-            // Update card styling
             if (isFavorite(card.number)) {
                 cardDiv.classList.add('favorited');
             } else {
                 cardDiv.classList.remove('favorited');
             }
-            // Show notification
             showNotification(isFavorite(card.number) ? 
                 `⭐ Added ${card.brand} to favorites` : 
                 `Removed ${card.brand} from favorites`);
-            // Trigger re-render to move favorites to top
             setTimeout(() => {
                 if (typeof renderCards === 'function') {
                     const activeTab = document.querySelector('.filter-tab.active');
@@ -169,7 +165,6 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
         cardHeaderContainer.appendChild(starBtn);
     }
     
-    // Card brand and number
     const cardHeader = document.createElement('div');
     cardHeader.className = 'card-number';
     if (isGenericCard) {
@@ -182,11 +177,8 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
     cardHeaderContainer.appendChild(cardHeader);
     cardDiv.appendChild(cardHeaderContainer);
     
-    // Card details (expiry and CVV) with individual copy buttons
     const cardDetails = document.createElement('div');
     cardDetails.className = 'card-details';
-    
-    // Expiry section
     const expirySection = document.createElement('div');
     expirySection.className = 'card-detail-item';
     
@@ -203,7 +195,6 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
     if (card.expiry && !card.expiry.toLowerCase().includes('use any')) {
         expirySection.appendChild(expiryBtn);
     } else if (isGenericCard) {
-        // For generic cards, create a random expiry copy button
         const randomExpiryBtn = document.createElement('button');
         randomExpiryBtn.className = 'mini-copy-btn random-btn';
         randomExpiryBtn.appendChild(createCopyIcon());
@@ -233,7 +224,6 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
     if (card.cvv && !card.cvv.toLowerCase().includes('use any')) {
         cvvSection.appendChild(cvvBtn);
     } else if (isGenericCard) {
-        // For generic cards, create a random CVV copy button
         const randomCvvBtn = document.createElement('button');
         randomCvvBtn.className = 'mini-copy-btn random-btn';
         randomCvvBtn.appendChild(createCopyIcon());
@@ -250,13 +240,10 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
     cardDetails.appendChild(cvvSection);
     cardDiv.appendChild(cardDetails);
     
-    // Expected response
     const cardResponse = document.createElement('div');
     cardResponse.className = 'card-response';
     cardResponse.textContent = card.response;
     cardDiv.appendChild(cardResponse);
-    
-    // Autofill button
     const autofillBtn = document.createElement('button');
     autofillBtn.className = 'copy-btn'; // Reuse the same styling
     
@@ -271,11 +258,11 @@ function createCardElement(card, handleCardAutofill, copyToClipboard, copyToClip
             const randomCard = getRandomActualCard(card.brand);
             const cardData = {
                 name: 'John Doe',
-                number: randomCard.number, // Random card number
-                expiry: card.expiry,        // Keep original expiry from the card entry
-                cvv: card.cvv,             // Keep original CVV from the card entry
+                number: randomCard.number,
+                expiry: card.expiry,
+                cvv: card.cvv,
                 brand: randomCard.brand,
-                response: card.response     // Keep original response from the card entry
+                response: card.response
             };
             handleCardAutofill(cardData);
         };
@@ -308,19 +295,15 @@ function createAVSElement(avs, copyToClipboard) {
     const avsDiv = document.createElement('div');
     avsDiv.className = 'card-item'; // Reuse card styling
     
-    // Street address (no header container needed since no star button)
     const streetDiv = document.createElement('div');
-    streetDiv.className = 'card-number'; // Reuse styling
+    streetDiv.className = 'card-number';
     streetDiv.textContent = `Street: ${avs.street}`;
     avsDiv.appendChild(streetDiv);
     
-    // AVS response
     const responseDiv = document.createElement('div');
     responseDiv.className = 'card-response';
     responseDiv.textContent = avs.response;
     avsDiv.appendChild(responseDiv);
-    
-    // Copy button
     const copyBtn = document.createElement('button');
     copyBtn.className = 'copy-btn';
     copyBtn.innerHTML = '';

@@ -1,7 +1,4 @@
-// Import all the card data from the separate module
-// Note: These will be available as global variables since this is a Chrome extension
-
-// Filter state is managed locally in event handlers
+// Card data imported from js/standard-cards.js
 
 document.addEventListener('DOMContentLoaded', function() {
     initializeFilterTabs();
@@ -15,11 +12,8 @@ function initializeFilterTabs() {
         tab.addEventListener('click', function() {
             const filter = this.getAttribute('data-filter');
             
-            // Update active tab
             filterTabs.forEach(t => t.classList.remove('active'));
             this.classList.add('active');
-            
-            // Render cards for selected filter
             renderCards(filter);
         });
     });
@@ -64,14 +58,13 @@ function renderCardData(container, filter) {
         title.textContent = categoryName;
         categoryDiv.appendChild(title);
         
-        // Sort cards to show favorites first
         const sortedCards = [...testCards[categoryName]].sort((a, b) => {
             const aIsFavorite = a.number && isFavorite(a.number);
             const bIsFavorite = b.number && isFavorite(b.number);
             
             if (aIsFavorite && !bIsFavorite) return -1;
             if (!aIsFavorite && bIsFavorite) return 1;
-            return 0; // Keep original order for same favorite status
+            return 0;
         });
         
         sortedCards.forEach(card => {
