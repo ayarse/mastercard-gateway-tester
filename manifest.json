@@ -1,0 +1,22 @@
+{
+    "name": "BML Gateway Tester",
+    "description": "Mastercard Gateway Test Cards and AVS Testing Tool",
+    "version": "1.0",
+    "manifest_version": 3,
+    "action": {
+      "default_popup": "popup.html",
+      "default_title": "BML Gateway Tester",
+      "default_icon": {
+        "16": "assets/gateway-tester.png",
+        "32": "assets/gateway-tester.png",
+        "48": "assets/gateway-tester.png",
+        "128": "assets/gateway-tester.png"
+      }
+    },
+    "icons": {
+      "16": "assets/gateway-tester.png",
+      "32": "assets/gateway-tester.png",
+      "48": "assets/gateway-tester.png",
+      "128": "assets/gateway-tester.png"
+    }
+  }

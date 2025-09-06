@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BML Gateway Tester</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <div class="header">
+            <img src="assets/gateway-tester.png" alt="Gateway Tester" class="logo">
+            <h1>BML Gateway Tester</h1>
+        </div>
+        
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">All Cards</button>
+            <button class="filter-tab" data-filter="standard">Standard</button>
+            <button class="filter-tab" data-filter="response">Response</button>
+            <button class="filter-tab" data-filter="cvv">CVV</button>
+            <button class="filter-tab" data-filter="avs">AVS</button>
+        </div>
+        
+        <div class="cards-container">
+            <!-- Cards will be populated here by JavaScript -->
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>
