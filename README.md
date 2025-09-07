@@ -2,6 +2,8 @@
 
 A Chrome extension for testing Mastercard payment gateways with pre-configured test cards and AVS responses.
 
+![Mastercard Gateway Tester Extension](./screenshot.png)
+
 ## Features
 
 - **Test Cards**: Quick access to approved, declined, and expired test cards
